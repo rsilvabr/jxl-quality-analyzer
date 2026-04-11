@@ -20,6 +20,9 @@ from config import (
     GENERATE_VISUALIZATION, OUTPUT_TABLE_PNG, PARALLEL_WORKERS,
     DISTANCES, EFFORT_LEVELS, SOURCE_TIFF, OUTPUT_PREFIX
 )
+
+# Definir TIFF_FOLDER no topo para evitar NameError
+TIFF_FOLDER = Path(TIFF_OUTPUT_FOLDER) if CONVERT_TO_TIFF else None
 from utils import ensure_dir, print_progress_bar
 from jxl_processor import JXLProcessor
 from visualization import create_analysis_table, create_comparison_chart, export_to_csv
@@ -35,8 +38,11 @@ def check_dependencies():
     
     missing = []
     for cmd, name in deps.items():
-        result = subprocess.run([cmd, '--version'], capture_output=True)
-        if result.returncode != 0:
+        try:
+            result = subprocess.run([cmd, '--version'], capture_output=True)
+            if result.returncode != 0:
+                missing.append(f"{name} ({cmd})")
+        except FileNotFoundError:
             missing.append(f"{name} ({cmd})")
     
     if missing:
@@ -104,23 +110,24 @@ def process_all_efforts():
                 try:
                     result = future.result()
                     if 'error' in result:
-                        print(f"❌ d={d}: {result['error']}")
+                        print(f"\n❌ d={d}: {result['error']}")
                         errors.append(result)
                     else:
                         results.append(result)
-                        print(f"✅ d={d:>5.2f}: {result['jxl_mb']:>6.2f}MB | "
+                        # Imprimir resultado com nova linha ANTES da progress bar
+                        print(f"\n✅ d={d:>5.2f}: {result['jxl_mb']:>6.2f}MB | "
                               f"SNR:{result['snr_mean']:>5.1f}dB | "
-                              f">40dB:{result['ge_40']:>6.2f}%")
+                              f">40dB:{result['ge_40']:>6.2f}%", end='')
                 except Exception as e:
-                    print(f"❌ d={d}: {str(e)[:50]}")
+                    print(f"\n❌ d={d}: {str(e)[:50]}")
                     errors.append({'distance': d, 'effort': effort, 'error': str(e)})
                 
-                # Progress bar
+                # Progress bar na mesma linha
                 percent = int(100 * completed / len(DISTANCES))
                 bar = '█' * (percent // 5) + '-' * (20 - percent // 5)
                 print(f'\rProgress: |{bar}| {percent}%', end='', flush=True)
         
-        print()  # Nova linha após progress bar
+        print("\n")  # Nova linha após progress bar
         
         # Ordenar resultados
         results.sort(key=lambda x: x['distance'])
