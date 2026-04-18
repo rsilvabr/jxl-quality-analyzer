@@ -1,0 +1,32 @@
+# Test results folder
+JXL_JPG_TESTS/
+
+# Temporary test files
+*.tif
+*.tiff
+*.png
+*.jxl
+*.jpg
+*.jpeg
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+
+# Virtual environment
+venv/
+env/
+ENV/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db

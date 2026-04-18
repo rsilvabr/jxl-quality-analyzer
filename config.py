@@ -30,7 +30,7 @@ DISTANCES = [0.01, 0.02, 0.05, 0.1, 0.15, 0.2, 0.3, 0.5, 1.0, 2.0, 3.0, 5.0, 10.
 EFFORT_LEVELS = [9]
 
 # Arquivo fonte (TIFF original)
-SOURCE_TIFF = "../ORIGINAL_DSC_0022_ProPhotoRGB_v1.tif"
+SOURCE_TIFF = "./test_image_16bit.tif"
 
 # Prefixo para arquivos de saída
 OUTPUT_PREFIX = "Z7"
